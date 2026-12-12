@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useUserPreferences } from '../hooks/useUserPreferences'
 import { saveFoodScanToFirestore, saveDailyLogToFirestore } from '../services/firestoreService'
 import { DailyFoodLogItem } from '../types/food'
+import FoodGoalFitCard from '../components/FoodGoalFitCard'
 
 // Sample preset meal photos for quick 1-tap testing
 const SAMPLE_MEAL_PRESETS = [
@@ -717,6 +718,13 @@ export default function FoodCameraSnap() {
         {/* GEMINI VISION ANALYSIS RESULTS */}
         {analysis && !loading && (
           <div className="space-y-4">
+            <FoodGoalFitCard
+              caloriesKcal={analysis.calories_kcal}
+              proteinG={analysis.macros.proteins_g}
+              sugarsG={analysis.macros.sugars_g}
+              fiberG={analysis.macros.fiber_g}
+              label="Meal Goal Fit"
+            />
             {/* Title & Calories Card */}
             <div className="p-5 rounded-3xl bg-white shadow-soft border border-gray-100">
               <div className="flex items-start justify-between gap-3 mb-3">

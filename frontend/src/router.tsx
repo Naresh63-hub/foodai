@@ -15,11 +15,13 @@ const FoodAIChatbot = lazy(() => import('./components/FoodAIChatbot'))
 const loadScan = () => import('./pages/Scan')
 const loadCatalogExplorer = () => import('./pages/CatalogExplorer')
 const loadDailyTracker = () => import('./pages/DailyTracker')
+const loadBodyPlanner = () => import('./pages/BodyPlanner')
 const loadHistory = () => import('./pages/History')
 const loadProfile = () => import('./pages/Profile')
 const loadProfilePreferences = () => import('./pages/ProfilePreferences')
 
 const Scan = lazy(loadScan)
+const BodyPlanner = lazy(loadBodyPlanner)
 const ProductResults = lazy(() => import('./pages/ProductResults'))
 const IngredientDetails = lazy(() => import('./pages/IngredientDetails'))
 const Nutrition = lazy(() => import('./pages/Nutrition'))
@@ -161,6 +163,7 @@ function AppLayout() {
       void loadProfile()
       void loadProfilePreferences()
       void loadDailyTracker()
+      void loadBodyPlanner()
     }
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
       const id = (window as any).requestIdleCallback(preloadTabs, { timeout: 1500 })
@@ -214,6 +217,7 @@ export default function AppRouter() {
           <Route path="/plate" element={<PlateAnalyzer />} />
           <Route path="/analyze-plate" element={<PlateAnalyzer />} />
           <Route path="/voice-log" element={<VoiceLogPage />} />
+          <Route path="/planner" element={<BodyPlanner />} />
           <Route path="/tracker" element={<ProtectedRoute><DailyTracker /></ProtectedRoute>} />
           <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />

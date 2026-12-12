@@ -43,7 +43,12 @@ class UserProfileExtendedHealthFieldsAPITests(TestCase):
             'activity_level': 'moderate',
             'dietary_preference': 'vegetarian',
             'health_goal': 'gain_muscle',
+            'goal_pace': 'steady',
+            'target_weight_kg': 78.0,
             'daily_calorie_goal': 2400,
+            'eating_habit': 'frequent_5_meals',
+            'daily_habits': ['hydrate_target', 'protein_target', 'sleep_7h'],
+            'bmi_standard': 'asian',
             'allergies_notes': 'Avoid artificial sweeteners',
             'health_conditions': ['diabetes', 'hypertension'],
         }
@@ -57,7 +62,12 @@ class UserProfileExtendedHealthFieldsAPITests(TestCase):
         self.assertEqual(res.data['activity_level'], 'moderate')
         self.assertEqual(res.data['dietary_preference'], 'vegetarian')
         self.assertEqual(res.data['health_goal'], 'gain_muscle')
+        self.assertEqual(res.data['goal_pace'], 'steady')
+        self.assertEqual(res.data['target_weight_kg'], 78.0)
         self.assertEqual(res.data['daily_calorie_goal'], 2400)
+        self.assertEqual(res.data['eating_habit'], 'frequent_5_meals')
+        self.assertEqual(res.data['daily_habits'], ['hydrate_target', 'protein_target', 'sleep_7h'])
+        self.assertEqual(res.data['bmi_standard'], 'asian')
         self.assertEqual(res.data['allergies_notes'], 'Avoid artificial sweeteners')
         self.assertEqual(res.data['health_conditions'], ['diabetes', 'hypertension'])
 
@@ -66,3 +76,8 @@ class UserProfileExtendedHealthFieldsAPITests(TestCase):
         self.assertEqual(get_res.data['full_name'], 'Aarav Sharma')
         self.assertEqual(get_res.data['height_cm'], 176.0)
         self.assertEqual(get_res.data['dietary_preference'], 'vegetarian')
+        self.assertEqual(get_res.data['goal_pace'], 'steady')
+        self.assertEqual(get_res.data['target_weight_kg'], 78.0)
+        self.assertEqual(get_res.data['eating_habit'], 'frequent_5_meals')
+        self.assertEqual(get_res.data['daily_habits'], ['hydrate_target', 'protein_target', 'sleep_7h'])
+        self.assertEqual(get_res.data['bmi_standard'], 'asian')

@@ -5,6 +5,7 @@ import ProcessingBadge from '../components/ProcessingBadge'
 import NutritionChip from '../components/NutritionChip'
 import IngredientCard from '../components/IngredientCard'
 import WhatShouldIKnowCard from '../components/WhatShouldIKnowCard'
+import FoodGoalFitCard from '../components/FoodGoalFitCard'
 import { getProductDetail, scanBarcode, saveDailyMealLog } from '../api/food'
 import {
   ProductAnalysisResult,
@@ -435,6 +436,16 @@ export default function ProductResults() {
               <span className="text-xs">🛒</span>
             </button>
           </div>
+        </div>
+        {/* PERSONALIZED BMI & CALORIE GOAL FIT */}
+        <div className="mb-4 print:hidden">
+          <FoodGoalFitCard
+            caloriesKcal={caloriesVal}
+            proteinG={proteinVal}
+            sugarsG={sugarsVal}
+            fiberG={fiberPct}
+            label="Per 100g Goal Fit"
+          />
         </div>
         {/* HERO FOOD IDENTITY BANNER */}
         <div className="rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-gray-900 text-white p-6 shadow-soft text-center mb-4 relative overflow-hidden print:bg-white print:text-black print:border print:border-gray-300">

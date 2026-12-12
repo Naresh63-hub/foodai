@@ -93,8 +93,9 @@ export default function Profile() {
     allergiesNotes,
   ])
 
+  const bmiStandard = values.bmiStandard === 'asian' ? 'asian' : 'who'
   const bmi = useMemo(() => calculateBMI(weight, height), [weight, height])
-  const bmiInfo = useMemo(() => (bmi !== null ? getBMICategory(bmi) : null), [bmi])
+  const bmiInfo = useMemo(() => (bmi !== null ? getBMICategory(bmi, bmiStandard) : null), [bmi, bmiStandard])
   const estimatedCalories = useMemo(
     () =>
       estimateDailyCalories({
@@ -104,8 +105,9 @@ export default function Profile() {
         gender,
         activityLevel,
         healthGoal,
+        goalPace: values.goalPace,
       }),
-    [age, weight, height, gender, activityLevel, healthGoal]
+    [age, weight, height, gender, activityLevel, healthGoal, values.goalPace]
   )
   const activeCalorieTarget = dailyCalorieGoal || (estimatedCalories ? String(estimatedCalories) : '')
 
@@ -240,7 +242,21 @@ export default function Profile() {
                     🎯 {getOptionLabel(HEALTH_GOAL_OPTIONS, healthGoal)}
                   </span>
                 )}
+
+                {values.targetWeight && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold bg-teal-50 text-teal-800 border border-teal-200">
+                    🏁 Goal: {values.targetWeight} kg
+                  </span>
+                )}
               </div>
+
+              <Link
+                to="/planner"
+                className="mt-3 w-full inline-flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200/80 text-xs font-extrabold text-emerald-900 transition-all"
+              >
+                <span>⚖️ Open Full BMI, Calorie &amp; Habit Planner</span>
+                <span>→</span>
+              </Link>
 
               {allergiesNotes && (
                 <p className="mt-3 text-[11px] text-gray-600 bg-amber-50/70 border border-amber-200/70 rounded-xl px-3 py-2">

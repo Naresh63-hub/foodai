@@ -164,7 +164,7 @@ export default function DailyTracker() {
         </div>
 
         {/* Voice Command Quick Action Banner */}
-        <div className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-purple-900 via-indigo-900 to-emerald-950 text-white flex items-center justify-between shadow-soft">
+        <div className="mb-3 p-3.5 rounded-2xl bg-gradient-to-r from-purple-900 via-indigo-900 to-emerald-950 text-white flex items-center justify-between shadow-soft">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shrink-0">
               🎙️
@@ -181,6 +181,21 @@ export default function DailyTracker() {
             Speak Meal 🎙️
           </button>
         </div>
+
+        {/* Body & Calorie Coach Shortcut */}
+        <Link
+          to="/planner"
+          className="mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs hover:bg-emerald-100/70 transition-all"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-lg">⚖️</span>
+            <div className="min-w-0">
+              <p className="font-extrabold text-emerald-950 truncate">BMI, Calorie Budget &amp; Daily Habits</p>
+              <p className="text-[10px] text-emerald-800 truncate">Check daily calories for weight loss/gain &amp; track water/habits</p>
+            </div>
+          </div>
+          <span className="font-black text-emerald-800 shrink-0 ml-2">Open →</span>
+        </Link>
 
         {/* View Switcher: Weekly Recharts Progress vs Today's Ledger */}
         <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-gray-100 mb-5 text-xs font-black">

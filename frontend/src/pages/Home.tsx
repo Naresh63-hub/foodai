@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import SafeAreaView from '../components/SafeAreaView'
 import { QUICK_SAMPLE_PRESETS } from '../constants'
@@ -9,6 +9,12 @@ import { SkeletonRecentScans } from '../components/Skeleton'
 import { useAuth } from '../contexts/AuthContext'
 import InstallAppModal from '../components/InstallAppModal'
 import { triggerHaptic } from '../utils/haptics'
+import { useUserPreferences } from '../hooks/useUserPreferences'
+import {
+  buildNutritionBlueprint,
+  getOptionLabel,
+  HEALTH_GOAL_OPTIONS,
+} from '../utils/healthMetrics'
 
 const demoProducts = demoProductsData as Record<string, any>
 
@@ -39,6 +45,26 @@ export default function Home() {
   const [loadingScans, setLoadingScans] = useState(false)
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false)
   const [showInstallModal, setShowInstallModal] = useState(false)
+  const { values: prefs } = useUserPreferences()
+
+  const blueprint = useMemo(
+    () =>
+      buildNutritionBlueprint({
+        age: prefs.age,
+        weight: prefs.weight,
+        height: prefs.height,
+        targetWeight: prefs.targetWeight,
+        gender: prefs.gender,
+        activityLevel: prefs.activityLevel,
+        dietaryPreference: prefs.dietaryPreference,
+        healthGoal: prefs.healthGoal,
+        goalPace: prefs.goalPace,
+        eatingHabit: prefs.eatingHabit,
+        bmiStandard: prefs.bmiStandard,
+        customCalorieGoal: prefs.dailyCalorieGoal,
+      }),
+    [prefs],
+  )
 
   const greeting = getGreeting()
 
@@ -280,6 +306,37 @@ export default function Home() {
           </div>
           <span className="text-xl shrink-0 ml-2">➔</span>
         </button>
+
+        {/* Body, BMI, Daily Calorie & Habit Coach Card */}
+        <Link
+          to="/planner"
+          onClick={() => triggerHaptic('medium')}
+          className="mt-3 flex items-center justify-between w-full rounded-3xl bg-gradient-to-r from-gray-900 via-emerald-950 to-teal-900 hover:brightness-110 active:scale-[0.98] text-white p-4 sm:p-5 shadow-soft transition-all duration-200 tap-press"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-2xl shrink-0">
+              ⚖️
+            </div>
+            <div className="text-left min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <p className="font-extrabold text-base sm:text-lg leading-tight truncate">
+                  BMI, Calories &amp; Habits
+                </p>
+                {blueprint.bmi !== null && blueprint.bmiCategory && (
+                  <span className="text-[10px] uppercase font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 px-2 py-0.5 rounded-full shrink-0">
+                    BMI {blueprint.bmi} · {blueprint.bmiCategory.label}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-white/85 font-medium truncate mt-0.5">
+                {blueprint.recommendedCalories
+                  ? `${blueprint.recommendedCalories} kcal/day · ${getOptionLabel(HEALTH_GOAL_OPTIONS, prefs.healthGoal)}`
+                  : 'Check ideal calories to eat for weight loss, gain & habits'}
+              </p>
+            </div>
+          </div>
+          <span className="text-xl shrink-0 ml-2">➔</span>
+        </Link>
 
         {/* 1-Tap Quick Demo Presets */}
         <div className="mt-8">

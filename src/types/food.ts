@@ -194,7 +194,12 @@ export interface UserProfileData {
   activity_level?: string
   dietary_preference?: string
   health_goal?: string
+  goal_pace?: string
+  target_weight_kg?: number | null
   daily_calorie_goal?: number | null
+  eating_habit?: string
+  daily_habits?: string[]
+  bmi_standard?: 'who' | 'asian' | string
   allergies_notes?: string
   health_conditions?: string[]
 }

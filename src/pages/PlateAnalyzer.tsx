@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import { useUserPreferences } from '../hooks/useUserPreferences'
 import { saveDailyLogToFirestore, saveFoodScanToFirestore } from '../services/firestoreService'
+import FoodGoalFitCard from '../components/FoodGoalFitCard'
 
 // Sample preset meal plates for instant 1-tap testing
 const SAMPLE_PLATE_PRESETS = [
@@ -685,6 +686,13 @@ export default function PlateAnalyzer() {
             </div>
 
             {/* COMBINED MEAL NUTRITION DASHBOARD */}
+            <FoodGoalFitCard
+              caloriesKcal={mealSummary.calories_kcal}
+              proteinG={mealSummary.proteins_g}
+              sugarsG={mealSummary.sugars_g.value}
+              fiberG={mealSummary.fiber_g.value}
+              label="Total Plate Goal Fit"
+            />
             <div className="p-5 rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-900 to-gray-900 text-white shadow-xl">
               <div className="flex items-center justify-between mb-4">
                 <div>

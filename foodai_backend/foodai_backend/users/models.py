@@ -31,11 +31,20 @@ class UserProfile(models.Model):
     activity_level = models.CharField(max_length=30, blank=True, default='')
     dietary_preference = models.CharField(max_length=30, blank=True, default='')
     health_goal = models.CharField(max_length=40, blank=True, default='')
+    goal_pace = models.CharField(max_length=30, blank=True, default='')
+    target_weight_kg = models.FloatField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(500)],
+    )
     daily_calorie_goal = models.IntegerField(
         null=True,
         blank=True,
         validators=[MinValueValidator(500), MaxValueValidator(10000)],
     )
+    eating_habit = models.CharField(max_length=40, blank=True, default='')
+    daily_habits = models.JSONField(default=list, blank=True)
+    bmi_standard = models.CharField(max_length=20, blank=True, default='who')
     allergies_notes = models.TextField(blank=True, default='')
     health_conditions = models.JSONField(default=list, blank=True)
 

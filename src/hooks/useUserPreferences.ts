@@ -12,7 +12,12 @@ export interface Preferences {
   activityLevel: string
   dietaryPreference: string
   healthGoal: string
+  goalPace?: string
+  targetWeight?: string
   dailyCalorieGoal: string
+  eatingHabit?: string
+  dailyHabits?: string[]
+  bmiStandard?: 'who' | 'asian' | string
   allergiesNotes: string
   conditions: string[]
 }
@@ -26,7 +31,12 @@ const KEYS = {
   activityLevel: 'prefs_activity_level',
   dietaryPreference: 'prefs_dietary_preference',
   healthGoal: 'prefs_health_goal',
+  goalPace: 'prefs_goal_pace',
+  targetWeight: 'prefs_target_weight',
   dailyCalorieGoal: 'prefs_daily_calorie_goal',
+  eatingHabit: 'prefs_eating_habit',
+  dailyHabits: 'prefs_daily_habits',
+  bmiStandard: 'prefs_bmi_standard',
   allergiesNotes: 'prefs_allergies_notes',
   conditions: 'prefs_health_conditions',
 }
@@ -35,11 +45,18 @@ export type SaveResult = 'server' | 'local' | 'offline'
 
 function readLocal(): Preferences {
   let conditions: string[] = []
+  let dailyHabits: string[] = []
   try {
     conditions = JSON.parse(localStorage.getItem(KEYS.conditions) || '[]')
     if (!Array.isArray(conditions)) conditions = []
   } catch {
     conditions = []
+  }
+  try {
+    dailyHabits = JSON.parse(localStorage.getItem(KEYS.dailyHabits) || '[]')
+    if (!Array.isArray(dailyHabits)) dailyHabits = []
+  } catch {
+    dailyHabits = []
   }
   return {
     name: localStorage.getItem(KEYS.name) ?? '',
@@ -50,7 +67,12 @@ function readLocal(): Preferences {
     activityLevel: localStorage.getItem(KEYS.activityLevel) ?? '',
     dietaryPreference: localStorage.getItem(KEYS.dietaryPreference) ?? '',
     healthGoal: localStorage.getItem(KEYS.healthGoal) ?? '',
+    goalPace: localStorage.getItem(KEYS.goalPace) ?? 'steady',
+    targetWeight: localStorage.getItem(KEYS.targetWeight) ?? '',
     dailyCalorieGoal: localStorage.getItem(KEYS.dailyCalorieGoal) ?? '',
+    eatingHabit: localStorage.getItem(KEYS.eatingHabit) ?? 'balanced_3_meals',
+    dailyHabits,
+    bmiStandard: localStorage.getItem(KEYS.bmiStandard) ?? 'who',
     allergiesNotes: localStorage.getItem(KEYS.allergiesNotes) ?? '',
     conditions,
   }
@@ -65,7 +87,12 @@ function writeLocal(p: Preferences): void {
   localStorage.setItem(KEYS.activityLevel, p.activityLevel)
   localStorage.setItem(KEYS.dietaryPreference, p.dietaryPreference)
   localStorage.setItem(KEYS.healthGoal, p.healthGoal)
+  if (p.goalPace !== undefined) localStorage.setItem(KEYS.goalPace, p.goalPace)
+  if (p.targetWeight !== undefined) localStorage.setItem(KEYS.targetWeight, p.targetWeight)
   localStorage.setItem(KEYS.dailyCalorieGoal, p.dailyCalorieGoal)
+  if (p.eatingHabit !== undefined) localStorage.setItem(KEYS.eatingHabit, p.eatingHabit)
+  if (p.dailyHabits !== undefined) localStorage.setItem(KEYS.dailyHabits, JSON.stringify(p.dailyHabits))
+  if (p.bmiStandard !== undefined) localStorage.setItem(KEYS.bmiStandard, p.bmiStandard)
   localStorage.setItem(KEYS.allergiesNotes, p.allergiesNotes)
   localStorage.setItem(KEYS.conditions, JSON.stringify(p.conditions))
 }
@@ -103,7 +130,12 @@ export function useUserPreferences() {
           activityLevel: p.activity_level ?? '',
           dietaryPreference: p.dietary_preference ?? '',
           healthGoal: p.health_goal ?? '',
+          goalPace: p.goal_pace || 'steady',
+          targetWeight: p.target_weight_kg != null ? String(p.target_weight_kg) : '',
           dailyCalorieGoal: p.daily_calorie_goal != null ? String(p.daily_calorie_goal) : '',
+          eatingHabit: p.eating_habit || 'balanced_3_meals',
+          dailyHabits: Array.isArray(p.daily_habits) ? p.daily_habits : [],
+          bmiStandard: p.bmi_standard || 'who',
           allergiesNotes: p.allergies_notes ?? '',
           conditions: p.health_conditions ?? [],
         }
@@ -121,24 +153,33 @@ export function useUserPreferences() {
 
   const save = useCallback(
     async (next: Preferences): Promise<SaveResult> => {
+      const merged: Preferences = {
+        ...readLocal(),
+        ...next,
+      }
       // Always mirror to localStorage and in-memory state immediately (optimistic UI)
-      writeLocal(next)
-      setValues(next)
+      writeLocal(merged)
+      setValues(merged)
 
       if (!serverBacked) return 'local'
 
       const payload = {
-        full_name: next.name.trim(),
-        age: next.age ? Number(next.age) : null,
-        body_weight_kg: next.weight ? Number(next.weight) : null,
-        height_cm: next.height ? Number(next.height) : null,
-        gender: next.gender,
-        activity_level: next.activityLevel,
-        dietary_preference: next.dietaryPreference,
-        health_goal: next.healthGoal,
-        daily_calorie_goal: next.dailyCalorieGoal ? Number(next.dailyCalorieGoal) : null,
-        allergies_notes: next.allergiesNotes.trim(),
-        health_conditions: next.conditions,
+        full_name: merged.name.trim(),
+        age: merged.age ? Number(merged.age) : null,
+        body_weight_kg: merged.weight ? Number(merged.weight) : null,
+        height_cm: merged.height ? Number(merged.height) : null,
+        gender: merged.gender,
+        activity_level: merged.activityLevel,
+        dietary_preference: merged.dietaryPreference,
+        health_goal: merged.healthGoal,
+        goal_pace: merged.goalPace ?? 'steady',
+        target_weight_kg: merged.targetWeight ? Number(merged.targetWeight) : null,
+        daily_calorie_goal: merged.dailyCalorieGoal ? Number(merged.dailyCalorieGoal) : null,
+        eating_habit: merged.eatingHabit ?? 'balanced_3_meals',
+        daily_habits: merged.dailyHabits ?? [],
+        bmi_standard: merged.bmiStandard ?? 'who',
+        allergies_notes: merged.allergiesNotes.trim(),
+        health_conditions: merged.conditions,
       }
 
       // Background synchronization to server without blocking the UI

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   ResponsiveContainer,
   BarChart,
@@ -21,14 +21,37 @@ import {
 } from '../services/firestoreService'
 import { getWeeklyProgress, saveDailyMealLog } from '../api/food'
 import { toast } from 'sonner'
+import { useUserPreferences } from '../hooks/useUserPreferences'
+import { buildNutritionBlueprint } from '../utils/healthMetrics'
 
 export default function WeeklyCalorieProgress() {
   const { user } = useAuth()
+  const { values: prefs } = useUserPreferences()
   const [data, setData] = useState<WeeklyCalorieDay[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedDay, setSelectedDay] = useState<WeeklyCalorieDay | null>(null)
   const [chartMode, setChartMode] = useState<'calories' | 'macros'>('calories')
-  const [dailyTarget, setDailyTarget] = useState(2000)
+
+  const blueprint = useMemo(
+    () =>
+      buildNutritionBlueprint({
+        age: prefs.age,
+        weight: prefs.weight,
+        height: prefs.height,
+        targetWeight: prefs.targetWeight,
+        gender: prefs.gender,
+        activityLevel: prefs.activityLevel,
+        dietaryPreference: prefs.dietaryPreference,
+        healthGoal: prefs.healthGoal,
+        goalPace: prefs.goalPace,
+        eatingHabit: prefs.eatingHabit,
+        bmiStandard: prefs.bmiStandard,
+        customCalorieGoal: prefs.dailyCalorieGoal,
+      }),
+    [prefs],
+  )
+
+  const dailyTarget = blueprint.recommendedCalories ?? 2000
 
   const loadData = async () => {
     try {
@@ -209,7 +232,10 @@ export default function WeeklyCalorieProgress() {
           </p>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white border border-gray-100 shadow-sm">
+        <Link
+          to="/planner"
+          className="p-3.5 rounded-2xl bg-white border border-emerald-200/80 hover:border-emerald-400 shadow-sm transition-all block"
+        >
           <p className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">
             Goal Target
           </p>
@@ -217,8 +243,8 @@ export default function WeeklyCalorieProgress() {
             <span className="text-xl font-black text-emerald-800">{dailyTarget}</span>
             <span className="text-[10px] font-bold text-emerald-600">kcal</span>
           </div>
-          <p className="text-[10px] text-gray-500 font-medium mt-0.5">Daily ceiling</p>
-        </div>
+          <p className="text-[10px] text-emerald-700 font-bold mt-0.5">Adjust Plan →</p>
+        </Link>
 
         <div className="p-3.5 rounded-2xl bg-white border border-gray-100 shadow-sm">
           <p className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">
