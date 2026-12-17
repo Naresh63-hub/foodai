@@ -90,7 +90,7 @@ export default function History() {
     } finally {
       setIsRefreshing(false)
     }
-  }, [user?.uid])
+  }, [user])
 
   useEffect(() => {
     load()
