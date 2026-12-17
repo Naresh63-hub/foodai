@@ -1,6 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
+import {
+  Barcode,
+  Camera,
+  FileText,
+  Lightbulb,
+  Package,
+  Pill,
+  ShoppingCart,
+  Sparkles,
+  Utensils,
+} from 'lucide-react'
 import type { BrowserMultiFormatReader } from '@zxing/library'
 import SafeAreaView from '../components/SafeAreaView'
 import { scanBarcode, scanOCR, scanText, analyzeCareProduct, analyzeMedicine } from '../api/food'
@@ -1491,41 +1502,41 @@ export default function Scan() {
         </div>
 
         {/* Universal Mode Selector: Food | Care & Soaps | Medicine */}
-        <div className="flex rounded-2xl bg-gray-100 p-1 mb-5 shadow-xs">
+        <div className="flex rounded-2xl bg-gray-100 p-1 mb-5 shadow-xs gap-1">
           <button
             type="button"
             onClick={() => setCategoryMode('food')}
-            className={`flex-1 py-2 text-xs font-black rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex-1 py-2 px-2 text-xs font-black rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
               categoryMode === 'food'
                 ? 'bg-white text-emerald-800 shadow-sm'
                 : 'text-gray-500 hover:text-gray-900'
             }`}
           >
-            <span>🥗</span>
+            <Utensils className="w-3.5 h-3.5 shrink-0" />
             <span>Food</span>
           </button>
           <button
             type="button"
             onClick={() => setCategoryMode('care')}
-            className={`flex-1 py-2 text-xs font-black rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex-1 py-2 px-2 text-xs font-black rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
               categoryMode === 'care'
                 ? 'bg-white text-teal-800 shadow-sm'
                 : 'text-gray-500 hover:text-gray-900'
             }`}
           >
-            <span>🧴</span>
-            <span>Care & Soaps</span>
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Care &amp; Soaps</span>
           </button>
           <button
             type="button"
             onClick={() => setCategoryMode('medicine')}
-            className={`flex-1 py-2 text-xs font-black rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex-1 py-2 px-2 text-xs font-black rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
               categoryMode === 'medicine'
                 ? 'bg-white text-indigo-800 shadow-sm'
                 : 'text-gray-500 hover:text-gray-900'
             }`}
           >
-            <span>💊</span>
+            <Pill className="w-3.5 h-3.5 shrink-0" />
             <span>Medicine</span>
           </button>
         </div>
@@ -1567,35 +1578,39 @@ export default function Scan() {
             <div className="rounded-2xl bg-gray-100 p-1 grid grid-cols-4 gap-1 mb-5">
               <button
                 onClick={() => handleTabChange('barcode')}
-                className={`py-2 rounded-xl text-[11px] font-bold transition-all text-center cursor-pointer ${
+                className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                   tab === 'barcode' ? 'bg-white shadow-card text-gray-900' : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                📊 Barcode
+                <Barcode className="w-3.5 h-3.5 shrink-0" />
+                <span>Barcode</span>
               </button>
               <button
                 onClick={() => handleTabChange('batch')}
-                className={`py-2 rounded-xl text-[11px] font-bold transition-all text-center cursor-pointer ${
+                className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                   tab === 'batch' ? 'bg-white shadow-card text-emerald-800 font-extrabold' : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                🛒 Cart ({batchCount})
+                <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
+                <span>Cart ({batchCount})</span>
               </button>
               <button
                 onClick={() => handleTabChange('ocr')}
-                className={`py-2 rounded-xl text-[11px] font-bold transition-all text-center cursor-pointer ${
+                className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                   tab === 'ocr' ? 'bg-white shadow-card text-gray-900' : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                📷 OCR
+                <Camera className="w-3.5 h-3.5 shrink-0" />
+                <span>OCR</span>
               </button>
               <button
                 onClick={() => handleTabChange('text')}
-                className={`py-2 rounded-xl text-[11px] font-bold transition-all text-center cursor-pointer ${
+                className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                   tab === 'text' ? 'bg-white shadow-card text-gray-900' : 'text-gray-500 hover:text-gray-800'
                 }`}
               >
-                📝 Paste
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span>Paste</span>
               </button>
             </div>
 
@@ -1815,39 +1830,42 @@ export default function Scan() {
             ) : (
               <>
                 {/* Sub-tabs for Care: Barcode | Label Photo (OCR) | Manual */}
-                <div className="flex rounded-2xl bg-gray-100 p-1 shadow-xs">
+                <div className="flex rounded-2xl bg-gray-100 p-1 shadow-xs gap-1">
                   <button
                     type="button"
                     onClick={() => setCareTab('barcode')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`flex-1 py-2 px-1.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                       careTab === 'barcode'
                         ? 'bg-white text-teal-800 shadow-sm font-black'
                         : 'text-gray-500 hover:text-gray-900'
                     }`}
                   >
-                    <span>📊 Barcode</span>
+                    <Barcode className="w-3.5 h-3.5 shrink-0" />
+                    <span>Barcode</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setCareTab('ocr')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`flex-1 py-2 px-1.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                       careTab === 'ocr'
                         ? 'bg-white text-teal-800 shadow-sm font-black'
                         : 'text-gray-500 hover:text-gray-900'
                     }`}
                   >
-                    <span>📷 Label Photo</span>
+                    <Camera className="w-3.5 h-3.5 shrink-0" />
+                    <span>Label Photo</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setCareTab('text')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`flex-1 py-2 px-1.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                       careTab === 'text'
                         ? 'bg-white text-teal-800 shadow-sm font-black'
                         : 'text-gray-500 hover:text-gray-900'
                     }`}
                   >
-                    <span>📝 Manual / INCI</span>
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span>Manual / INCI</span>
                   </button>
                 </div>
 
@@ -2102,52 +2120,66 @@ export default function Scan() {
             ) : (
               <>
                 {/* Medicine Strip vs Barcode Clarity Banner */}
-                <div className="rounded-2xl bg-indigo-50/90 border border-indigo-200/80 p-3.5 flex items-start gap-3 shadow-xs">
-                  <span className="text-xl shrink-0 mt-0.5">💡</span>
-                  <div className="text-xs text-indigo-950">
-                    <p className="font-extrabold text-[12px] text-indigo-900 mb-0.5">
-                      No Barcode on Your Medical Strip?
-                    </p>
-                    <p className="text-indigo-800/90 leading-relaxed text-[11px]">
-                      Medical blister strips only have the <strong>tablet name</strong> printed on the foil (barcodes are only on outer boxes). Simply <strong>type the tablet name</strong> under <strong>📝 Tablet Name</strong> or <strong>snap a photo of the printed strip</strong> under <strong>📷 Strip Photo</strong> — no barcode needed!
+                <div className="rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800 p-3.5 flex items-start gap-2.5 shadow-xs">
+                  <Lightbulb className="w-4 h-4 text-indigo-700 dark:text-indigo-300 shrink-0 mt-0.5" />
+                  <div className="text-xs text-indigo-950 dark:text-indigo-100 flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2 mb-0.5">
+                      <p className="font-extrabold text-xs text-indigo-900 dark:text-indigo-200">
+                        No Barcode on Your Medical Strip?
+                      </p>
+                      {medicineTab !== 'text' && (
+                        <button
+                          type="button"
+                          onClick={() => setMedicineTab('text')}
+                          className="text-[11px] font-black text-indigo-700 dark:text-indigo-300 underline shrink-0"
+                        >
+                          Type Name →
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-indigo-800/90 dark:text-indigo-200/85 leading-relaxed text-xs">
+                      Foil strips only carry the printed tablet name. Use <strong>Tablet Name</strong> or <strong>Strip Photo</strong> — no barcode needed.
                     </p>
                   </div>
                 </div>
 
-                {/* Sub-tabs for Medicine: Strip Photo (OCR) | Search / Salt (Tablet Name) | Box Barcode */}
-                <div className="flex rounded-2xl bg-gray-100 p-1 shadow-xs">
+                {/* Sub-tabs for Medicine: Strip Photo (OCR) | Tablet Name | Box Barcode */}
+                <div className="flex rounded-2xl bg-gray-100 p-1 shadow-xs gap-1">
                   <button
                     type="button"
                     onClick={() => setMedicineTab('ocr')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`flex-1 py-2 px-1.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                       medicineTab === 'ocr'
                         ? 'bg-white text-indigo-800 shadow-sm font-black'
                         : 'text-gray-500 hover:text-gray-900'
                     }`}
                   >
-                    <span>📷 Strip Photo</span>
+                    <Camera className="w-3.5 h-3.5 shrink-0" />
+                    <span>Strip Photo</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setMedicineTab('text')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`flex-1 py-2 px-1.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                       medicineTab === 'text'
                         ? 'bg-white text-indigo-800 shadow-sm font-black'
                         : 'text-gray-500 hover:text-gray-900'
                     }`}
                   >
-                    <span>📝 Tablet Name / Search / Salt</span>
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span>Tablet Name</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setMedicineTab('barcode')}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`flex-1 py-2 px-1.5 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                       medicineTab === 'barcode'
                         ? 'bg-white text-indigo-800 shadow-sm font-black'
                         : 'text-gray-500 hover:text-gray-900'
                     }`}
                   >
-                    <span>📦 Box Barcode</span>
+                    <Package className="w-3.5 h-3.5 shrink-0" />
+                    <span>Box Barcode</span>
                   </button>
                 </div>
 

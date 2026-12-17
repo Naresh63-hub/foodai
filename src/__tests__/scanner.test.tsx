@@ -84,10 +84,10 @@ describe('Scanner Component', () => {
     render(<RouterProvider router={router} />)
 
     expect(screen.getByText('Scan Food')).toBeInTheDocument()
-    expect(screen.getByText('📊 Barcode')).toBeInTheDocument()
-    expect(screen.getByText(/🛒 Cart/)).toBeInTheDocument()
-    expect(screen.getByText('📷 OCR')).toBeInTheDocument()
-    expect(screen.getByText('📝 Paste')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Barcode/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Cart/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /OCR/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Paste/i })).toBeInTheDocument()
   })
 
   it('does not auto-activate camera when permission was not granted', async () => {

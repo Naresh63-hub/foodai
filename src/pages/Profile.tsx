@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Moon, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import SafeAreaView from '../components/SafeAreaView'
 import { useAuth } from '../contexts/AuthContext'
+import { useTheme } from '../contexts/ThemeContext'
 import { useUserPreferences } from '../hooks/useUserPreferences'
 import InstallAppModal from '../components/InstallAppModal'
 import UpdateReleaseModal from '../components/UpdateReleaseModal'
@@ -22,6 +24,7 @@ import {
 export default function Profile() {
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
+  const { isDark, setTheme } = useTheme()
   const { values, save } = useUserPreferences()
   const [showInstallModal, setShowInstallModal] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
@@ -449,6 +452,45 @@ export default function Profile() {
               </div>
             </form>
           )}
+        </div>
+
+        {/* APPEARANCE / LIGHT & DARK THEME SWITCHER */}
+        <div className="rounded-3xl bg-white shadow-card border border-gray-100 p-4 mb-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+              {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-gray-800">
+                App Theme
+              </p>
+              <p className="text-xs text-gray-500 truncate">
+                {isDark ? 'Dark mode active' : 'Light mode active'}
+              </p>
+            </div>
+          </div>
+          <div className="flex rounded-xl bg-gray-100 p-1 text-xs font-bold shrink-0">
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition-all ${
+                !isDark ? 'bg-white text-gray-900 shadow-xs font-black' : 'text-gray-500'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition-all ${
+                isDark ? 'bg-slate-800 text-white shadow-xs font-black' : 'text-gray-500'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" />
+              <span>Dark</span>
+            </button>
+          </div>
         </div>
 
         {/* ACTIVE HEALTH CONDITIONS CARD */}

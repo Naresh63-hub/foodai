@@ -188,14 +188,16 @@ describe('Medicine & Interactions Component', () => {
     expect(screen.getByText('Alcohol')).toBeInTheDocument()
     expect(screen.getByText('Jan Aushadhi Paracetamol 650mg')).toBeInTheDocument()
 
-    // Test new pharmacology & organ impact section
-    expect(screen.getByText(/Pharmacology & Organ Pathway/i)).toBeInTheDocument()
+    // Expand collapsible pharmacology & organ impact accordion
+    const pharmaToggle = screen.getByRole('button', { name: /Pharmacology & Organ Pathway/i })
+    fireEvent.click(pharmaToggle)
     expect(screen.getByText(/Liver Pathway/i)).toBeInTheDocument()
     expect(screen.getByText(/Kidney Clearance/i)).toBeInTheDocument()
     expect(screen.getByText(/Stomach Lining/i)).toBeInTheDocument()
 
-    // Test inactive excipients & additives
-    expect(screen.getByText(/Inactive Excipients & Additives/i)).toBeInTheDocument()
+    // Expand collapsible inactive excipients & additives accordion
+    const excipientsToggle = screen.getByRole('button', { name: /Inactive Excipients & Additives/i })
+    fireEvent.click(excipientsToggle)
     expect(screen.getByText('Titanium Dioxide (E171)')).toBeInTheDocument()
     expect(screen.getByText('Microcrystalline Cellulose')).toBeInTheDocument()
 

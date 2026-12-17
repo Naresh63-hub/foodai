@@ -4,6 +4,7 @@ import { Toaster } from 'sonner'
 import AppRouter from './router'
 import ErrorBoundary from './components/ErrorBoundary'
 import { AuthProvider } from './contexts/AuthContext'
+import { ThemeProvider } from './contexts/ThemeContext'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,15 +17,17 @@ const queryClient = new QueryClient({
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <ErrorBoundary>
-            <AppRouter />
-          </ErrorBoundary>
-          <Toaster richColors closeButton position="top-center" />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <ErrorBoundary>
+              <AppRouter />
+            </ErrorBoundary>
+            <Toaster richColors closeButton position="top-center" />
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   )
 }

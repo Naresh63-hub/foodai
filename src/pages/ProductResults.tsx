@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
+import { ArrowLeftRight, BarChart3, ChevronDown, ChevronUp, Dna, Plus, Printer, ShoppingCart } from 'lucide-react'
 import SafeAreaView from '../components/SafeAreaView'
 import ProcessingBadge from '../components/ProcessingBadge'
 import NutritionChip from '../components/NutritionChip'
@@ -39,6 +40,7 @@ export default function ProductResults() {
     return true
   })
   const [activeConditions, setActiveConditions] = useState<string[]>([])
+  const [showIngredientsList, setShowIngredientsList] = useState(false)
   const [notFound, setNotFound] = useState(false)
   const [notFoundDetail, setNotFoundDetail] = useState<string>('')
 
@@ -512,22 +514,22 @@ export default function ProductResults() {
             onClick={handleLogToDailyTracker}
             className="rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-2 text-xs shadow-soft transition-all flex flex-col items-center justify-center gap-1 active:scale-95"
           >
-            <span className="text-base">➕</span>
-            <span className="text-[11px]">Log Intake</span>
+            <Plus className="w-4 h-4" />
+            <span className="text-xs">Log Intake</span>
           </button>
           <button
             onClick={handleAddToCart}
             className="rounded-2xl bg-gray-900 hover:bg-black text-white font-bold py-2.5 px-2 text-xs shadow-soft transition-all flex flex-col items-center justify-center gap-1 active:scale-95"
           >
-            <span className="text-base">🛒</span>
-            <span className="text-[11px]">Add to Cart</span>
+            <ShoppingCart className="w-4 h-4" />
+            <span className="text-xs">Add to Cart</span>
           </button>
           <button
             onClick={handlePrintReport}
             className="rounded-2xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 font-bold py-2.5 px-2 text-xs shadow-soft transition-all flex flex-col items-center justify-center gap-1 active:scale-95"
           >
-            <span className="text-base">📄</span>
-            <span className="text-[11px]">Print Report</span>
+            <Printer className="w-4 h-4" />
+            <span className="text-xs">Print Report</span>
           </button>
         </div>
 
@@ -901,36 +903,54 @@ export default function ProductResults() {
           <WhatShouldIKnowCard summaryInfo={data?.summary_info} />
         </div>
 
-        {/* DETECTED INGREDIENTS BREAKDOWN */}
-        <div className="mb-5">
-          <div className="flex items-center justify-between mb-3">
+        {/* DETECTED INGREDIENTS BREAKDOWN (Progressive Disclosure) */}
+        <div className="mb-5 rounded-3xl bg-white shadow-card border border-gray-100 p-4">
+          <button
+            type="button"
+            onClick={() => setShowIngredientsList((prev) => !prev)}
+            className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+            aria-expanded={showIngredientsList}
+          >
             <div>
-              <h2 className="text-base font-extrabold text-gray-900">Ingredients Detected</h2>
-              <p className="text-[11px] text-gray-500">
-                {ingredients.length} ingredients analyzed · Tap any item for purpose & safety
+              <h2 className="text-sm font-extrabold text-gray-900">
+                Ingredients Detected ({ingredients.length})
+              </h2>
+              <p className="text-xs text-gray-500">
+                {showIngredientsList
+                  ? 'Tap any item for purpose & safety'
+                  : 'Tap to inspect every ingredient & additive detail'}
               </p>
             </div>
-            <span className="text-xs font-bold bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full">
-              {ingredients.length} Total
-            </span>
-          </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-xs font-bold bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full">
+                {ingredients.length} Total
+              </span>
+              {showIngredientsList ? (
+                <ChevronUp className="w-4 h-4 text-gray-500" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-gray-500" />
+              )}
+            </div>
+          </button>
 
-          <div className="space-y-2.5">
-            {ingredients.map((ing) => (
-              <IngredientCard
-                key={ing.id}
-                id={ing.id}
-                name={ing.name}
-                category={ing.category}
-                amount={ing.amount_g ? `${ing.amount_g} g` : undefined}
-                disclosed={ing.amount_g !== null}
-                purpose={ing.purpose_text}
-                concern={ing.concern_text}
-                simpleExplanation={ing.simple_explanation}
-                regulatoryRefs={ing.regulatory_refs}
-              />
-            ))}
-          </div>
+          {showIngredientsList && (
+            <div className="space-y-2.5 mt-3.5 pt-3.5 border-t border-gray-100">
+              {ingredients.map((ing) => (
+                <IngredientCard
+                  key={ing.id}
+                  id={ing.id}
+                  name={ing.name}
+                  category={ing.category}
+                  amount={ing.amount_g ? `${ing.amount_g} g` : undefined}
+                  disclosed={ing.amount_g !== null}
+                  purpose={ing.purpose_text}
+                  concern={ing.concern_text}
+                  simpleExplanation={ing.simple_explanation}
+                  regulatoryRefs={ing.regulatory_refs}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* QUICK NAVIGATION ACTION BUTTONS */}
@@ -940,9 +960,9 @@ export default function ProductResults() {
             state={{ result: data }}
             className="flex flex-col items-center justify-center rounded-2xl bg-white shadow-card border border-gray-100 p-3 hover:border-emerald-300 transition-all text-center"
           >
-            <span className="text-2xl">📊</span>
-            <span className="text-xs font-bold text-gray-900 mt-1">Nutrition</span>
-            <span className="text-[10px] text-gray-400">100g & Serving</span>
+            <BarChart3 className="w-6 h-6 text-emerald-600" />
+            <span className="text-xs font-bold text-gray-900 mt-1.5">Nutrition</span>
+            <span className="text-[11px] text-gray-400">100g &amp; Serving</span>
           </Link>
 
           <Link
@@ -950,9 +970,9 @@ export default function ProductResults() {
             state={{ result: data }}
             className="flex flex-col items-center justify-center rounded-2xl bg-white shadow-card border border-gray-100 p-3 hover:border-emerald-300 transition-all text-center"
           >
-            <span className="text-2xl">🧬</span>
-            <span className="text-xs font-bold text-gray-900 mt-1">Food DNA</span>
-            <span className="text-[10px] text-gray-400">Composition</span>
+            <Dna className="w-6 h-6 text-indigo-600" />
+            <span className="text-xs font-bold text-gray-900 mt-1.5">Food DNA</span>
+            <span className="text-[11px] text-gray-400">Composition</span>
           </Link>
 
           <Link
@@ -960,13 +980,13 @@ export default function ProductResults() {
             state={{ initialBarcode: p?.barcode }}
             className="flex flex-col items-center justify-center rounded-2xl bg-white shadow-card border border-gray-100 p-3 hover:border-emerald-300 transition-all text-center"
           >
-            <span className="text-2xl">⚖️</span>
-            <span className="text-xs font-bold text-gray-900 mt-1">Compare</span>
-            <span className="text-[10px] text-gray-400">Duel Foods</span>
+            <ArrowLeftRight className="w-6 h-6 text-blue-600" />
+            <span className="text-xs font-bold text-gray-900 mt-1.5">Compare</span>
+            <span className="text-[11px] text-gray-400">Duel Foods</span>
           </Link>
         </div>
 
-        <div className="text-center text-[10px] text-gray-400 leading-relaxed mt-2">
+        <div className="text-center text-xs text-gray-400 leading-relaxed mt-2">
           <p>Product ID: {scanId} · Evaluated with FSSAI / WHO JECFA Standards</p>
           <p className="mt-1 font-medium text-gray-500">
             Educational nutritional awareness only. Not a medical diagnosis, prescription, or treatment.
