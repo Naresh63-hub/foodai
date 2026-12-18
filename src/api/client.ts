@@ -48,9 +48,12 @@ const aiApiBase = aiOrigin && !(isNativeMobile() && /localhost|127\.0\.0\.1/i.te
   ? `${aiOrigin.replace(/\/+$/, '')}/api/ai`
   : `${apiBase}/ai`
 
+export const DEFAULT_API_TIMEOUT_MS = 30000
+export const AI_API_TIMEOUT_MS = 45000
+
 const client = axios.create({
   baseURL: apiBase,
-  timeout: 10000,
+  timeout: DEFAULT_API_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -58,7 +61,7 @@ const client = axios.create({
 
 export const aiClient = axios.create({
   baseURL: aiApiBase,
-  timeout: 25000,
+  timeout: AI_API_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -74,8 +77,8 @@ export function warmUpBackend(): void {
   if (isNativeMobile()) {
     CapacitorHttp.get({
       url: `${targetOrigin}/`,
-      connectTimeout: 8000,
-      readTimeout: 8000,
+      connectTimeout: 45000,
+      readTimeout: 45000,
     }).catch(() => {})
   } else {
     fetch(`${targetOrigin}/`, { method: 'GET', mode: 'no-cors' }).catch(() => {})
@@ -123,8 +126,8 @@ async function capacitorHttpAdapter(config: InternalAxiosRequestConfig): Promise
       ...(method !== 'GET' && method !== 'HEAD' && payloadData !== undefined
         ? { data: payloadData }
         : {}),
-      connectTimeout: config.timeout || 25000,
-      readTimeout: config.timeout || 25000,
+      connectTimeout: config.timeout || DEFAULT_API_TIMEOUT_MS,
+      readTimeout: config.timeout || DEFAULT_API_TIMEOUT_MS,
       responseType: (config.responseType as any) || 'json',
     })
 
@@ -159,6 +162,21 @@ async function capacitorHttpAdapter(config: InternalAxiosRequestConfig): Promise
   }
 }
 
+export function shouldRetryColdStart(error: AxiosError): boolean {
+  const config = error.config as (InternalAxiosRequestConfig & { _coldStartRetried?: boolean }) | undefined
+  if (!config || config._coldStartRetried) return false
+
+  const method = (config.method || 'GET').toUpperCase()
+  const status = error.response?.status
+  const isTransientGateway = status === 502 || status === 503 || status === 504
+  const isTransientNetwork =
+    error.code === 'ECONNABORTED' ||
+    error.code === 'ERR_NETWORK' ||
+    /timeout|network error/i.test(error.message || '')
+
+  return isTransientGateway || (isTransientNetwork && ['GET', 'HEAD', 'OPTIONS'].includes(method))
+}
+
 function attachInterceptors(instance: typeof client) {
   instance.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
@@ -183,7 +201,15 @@ function attachInterceptors(instance: typeof client) {
 
   instance.interceptors.response.use(
     (response) => response,
-    (error: AxiosError) => {
+    async (error: AxiosError) => {
+      if (shouldRetryColdStart(error)) {
+        const retryConfig = error.config as InternalAxiosRequestConfig & { _coldStartRetried?: boolean }
+        retryConfig._coldStartRetried = true
+        warmUpBackend()
+        await new Promise((resolve) => setTimeout(resolve, 800))
+        return instance.request(retryConfig)
+      }
+
       const url = error.config?.url || ''
       const isFallbackHandled =
         url.includes('analyze') ||

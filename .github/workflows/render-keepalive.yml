@@ -1,0 +1,15 @@
+name: Render Backend Keep-Alive
+
+on:
+  schedule:
+    # Ping every 10 minutes to reduce Render free-tier cold starts
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render backend health endpoint
+        run: |
+          curl --silent --show-error --fail --max-time 60 https://foodai-1-cht5.onrender.com/

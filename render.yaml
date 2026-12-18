@@ -45,7 +45,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        value: https://foodai-backend.onrender.com
+        value: https://foodai-1-cht5.onrender.com
       - key: VITE_FIREBASE_PROJECT_ID
         value: food-ai-433b7
 

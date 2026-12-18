@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { Capacitor } from '@capacitor/core'
-import client, { aiClient, PRODUCTION_API_URL, resolveApiOrigin } from '../api/client'
+import client, {
+  aiClient,
+  AI_API_TIMEOUT_MS,
+  DEFAULT_API_TIMEOUT_MS,
+  PRODUCTION_API_URL,
+  resolveApiOrigin,
+  shouldRetryColdStart,
+} from '../api/client'
 import {
   scanBarcode,
   scanText,
@@ -120,5 +127,41 @@ describe('API Routing & Client Separation', () => {
     expect(resolveApiOrigin()).toBe('https://custom-backend.example.com')
 
     vi.unstubAllEnvs()
+  })
+
+  it('configures Render-friendly timeouts and retries only safe cold-start failures', () => {
+    expect(client.defaults.timeout).toBe(DEFAULT_API_TIMEOUT_MS)
+    expect(aiClient.defaults.timeout).toBe(AI_API_TIMEOUT_MS)
+    expect(DEFAULT_API_TIMEOUT_MS).toBeGreaterThanOrEqual(30000)
+
+    expect(
+      shouldRetryColdStart({
+        code: 'ECONNABORTED',
+        message: 'timeout of 30000ms exceeded',
+        config: { method: 'get' } as any,
+      } as any)
+    ).toBe(true)
+
+    expect(
+      shouldRetryColdStart({
+        code: 'ECONNABORTED',
+        message: 'timeout of 30000ms exceeded',
+        config: { method: 'post' } as any,
+      } as any)
+    ).toBe(false)
+
+    expect(
+      shouldRetryColdStart({
+        response: { status: 503 },
+        config: { method: 'post' } as any,
+      } as any)
+    ).toBe(true)
+
+    expect(
+      shouldRetryColdStart({
+        response: { status: 503 },
+        config: { method: 'get', _coldStartRetried: true } as any,
+      } as any)
+    ).toBe(false)
   })
 })
