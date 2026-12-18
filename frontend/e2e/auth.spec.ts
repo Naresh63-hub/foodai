@@ -39,7 +39,7 @@ test.describe('Authentication Flow', () => {
 
 test.describe('Protected Routes', () => {
   test('should redirect to login when accessing protected route without auth', async ({ page }) => {
-    await page.goto('/scan')
+    await page.goto('/tracker')
     await expect(page).toHaveURL('/login')
   })
 

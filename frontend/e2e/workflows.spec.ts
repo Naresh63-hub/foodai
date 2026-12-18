@@ -29,23 +29,26 @@ test.describe('E2E Workflows & System Health', () => {
   })
 
   test('Guest access vs authenticated protection', async ({ page }) => {
-    // 1. Guest can browse Home page safely without redirect
+    // 1. Guest can browse Home and Scan pages safely without redirect
     await page.goto('/')
     await expect(page).toHaveURL('/')
     await expect(page.getByText(/Know What You're Eating/i)).toBeVisible()
 
-    // 2. Guest is redirected from protected route /scan to /login
     await page.goto('/scan')
+    await expect(page).toHaveURL('/scan')
+
+    // 2. Guest is redirected from protected route /tracker to /login
+    await page.goto('/tracker')
     await expect(page).toHaveURL('/login')
 
     // 3. Guest can use 1-Tap Demo access
     await page.getByText(/Explore Demo Mode/i).click()
     await expect(page).toHaveURL('/')
 
-    // 4. Now authenticated, user can navigate to /scan via SPA link
-    await page.locator('nav').getByText('Scan').click()
-    await expect(page).toHaveURL('/scan')
-    await expect(page.getByText('Scan Food')).toBeVisible()
+    // 4. Now authenticated, user can navigate to /tracker via SPA link
+    await page.locator('nav').getByText('Progress').click()
+    await expect(page).toHaveURL('/tracker')
+    await expect(page.getByText('Progress & Intake')).toBeVisible()
   })
 
   test('Barcode scanner UI, tabs, and validation states', async ({ page }) => {
@@ -69,7 +72,7 @@ test.describe('E2E Workflows & System Health', () => {
 
     // Submit empty ingredients should show error toast
     await page.getByRole('button', { name: /Analyze Ingredients/i }).click()
-    await expect(page.getByText(/Please paste ingredient text/i)).toBeVisible()
+    await expect(page.getByText(/Please paste or type ingredients/i)).toBeVisible()
   })
 
   test('Product results display nutrition and processing level', async ({ page }) => {
